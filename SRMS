@@ -1,0 +1,136 @@
+import java.util.Scanner;
+import java.util.InputMismatchException;
+
+[cite_start]// 1. Custom Exception Class [cite: 8]
+class InvalidMarksException extends Exception {
+    public InvalidMarksException(String message) {
+        super(message);
+    }
+}
+
+[cite_start]// 2. Student Class [cite: 7, 8]
+class Student {
+    private int rollNumber;
+    private String studentName;
+    private int[] marks;
+
+    public Student(int rollNumber, String studentName, int[] marks) {
+        this.rollNumber = rollNumber;
+        this.studentName = studentName;
+        this.marks = marks;
+    }
+
+    [cite_start]// Validates marks are 0-100; throws exception if not [cite: 8]
+    public void validateMarks() throws InvalidMarksException {
+        for (int i = 0; i < marks.length; i++) {
+            if (marks[i] < 0 || marks[i] > 100) {
+                throw new InvalidMarksException("Invalid marks for subject " + (i + 1) + ": " + marks[i]);
+            }
+        }
+    }
+
+    public double calculateAverage() {
+        int sum = 0;
+        for (int mark : marks) sum += mark;
+        return (double) sum / marks.length;
+    }
+
+    public void displayResult() {
+        System.out.println("Roll Number: " + rollNumber);
+        System.out.println("Student Name: " + studentName);
+        System.out.print("Marks: ");
+        for (int m : marks) System.out.print(m + " ");
+        
+        double avg = calculateAverage();
+        System.out.println("\nAverage: " + avg);
+        System.out.println("Result: " + (avg >= 40 ? "Pass" : "Fail"));
+    }
+
+    public int getRollNumber() { return rollNumber; }
+}
+
+[cite_start]// 3. Main Manager Class [cite: 8]
+public class ResultManager {
+    private static Student[] students = new Student[100]; // Array to store students
+    private static int count = 0;
+    private static Scanner scanner = new Scanner(System.in);
+
+    public static void main(String[] args) {
+        [cite_start]// Main loop with try-catch for global runtime errors [cite: 8]
+        try {
+            while (true) {
+                System.out.println("\n===== Student Result Management System =====");
+                System.out.println("1. Add Student\n2. Show Student Details\n3. Exit");
+                System.out.print("Enter your choice: ");
+
+                int choice = scanner.nextInt();
+                scanner.nextLine(); // Fix input buffer
+
+                switch (choice) {
+                    case 1:
+                        addStudent();
+                        break;
+                    case 2:
+                        showStudentDetails();
+                        break;
+                    case 3:
+                        System.out.println("Exiting program. Thank you!");
+                        return;
+                    default:
+                        System.out.println("Invalid choice.");
+                }
+            }
+        } catch (InputMismatchException e) {
+            System.out.println("Error: Input must be a number. Restarting application...");
+        } finally {
+            System.out.println("Session ended."); [cite_start]// Finally block usage [cite: 8]
+        }
+    }
+
+    public static void addStudent() {
+        try {
+            System.out.print("Enter Roll Number: ");
+            int roll = scanner.nextInt();
+            scanner.nextLine(); 
+
+            System.out.print("Enter Student Name: ");
+            String name = scanner.nextLine();
+
+            int[] marks = new int[3];
+            for (int i = 0; i < 3; i++) {
+                System.out.print("Enter marks for subject " + (i + 1) + ": ");
+                marks[i] = scanner.nextInt();
+            }
+
+            Student s = new Student(roll, name, marks);
+            s.validateMarks(); [cite_start]// Checks for invalid marks [cite: 8]
+            
+            students[count++] = s;
+            System.out.println("Student added successfully. Returning to main menu...");
+
+        } catch (InvalidMarksException e) {
+            [cite_start]// Handles the custom exception for marks < 0 or > 100 [cite: 8, 10]
+            System.out.println("Error: " + e.getMessage());
+            System.out.println("Returning to main menu...");
+        } catch (InputMismatchException e) {
+            System.out.println("Error: Invalid input format.");
+            scanner.nextLine(); // Clear buffer
+        }
+    }
+
+    public static void showStudentDetails() {
+        System.out.print("Enter Roll Number to search: ");
+        int searchRoll = scanner.nextInt();
+        boolean found = false;
+
+        for (int i = 0; i < count; i++) {
+            if (students[i].getRollNumber() == searchRoll) {
+                students[i].displayResult();
+                found = true;
+                break;
+            }
+        }
+        if (!found) System.out.println("Student not found.");
+        System.out.println("Search completed.");
+    }
+}
